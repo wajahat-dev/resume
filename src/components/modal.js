@@ -33,7 +33,6 @@ export default function Modal() {
     setIsOpen(false);
   };
   const submitForm = async (e) => {
-    debugger
     e.preventDefault();
     const emailjsObj = {
       serviceId: "service_mqtr90a",
@@ -50,9 +49,9 @@ export default function Modal() {
           emailjsObj.userId
         );
         if (result.status == 200) {
-          setSubmitMessage(() => "Gracias!");
+          setSubmitMessage(() => "Message sent. Thanks!");
         } else {
-          setSubmitMessage(() => "Ha ocurrido un error");
+          setSubmitMessage(() => "Message not sent. Please email aliwajahat021@gmail.com instead.");
         }
         console.log("result:", result);
         await timeout(2);
@@ -66,7 +65,7 @@ export default function Modal() {
       if (allowSend) {
         setAllowSend(() => false);
         console.error(err);
-        setSubmitMessage(() => "Ha ocurrido un error");
+        setSubmitMessage(() => "Message not sent. Please email aliwajahat021@gmail.com instead.");
         await timeout(2);
         closeModal();
         setSubmitMessage(() => "");
@@ -79,7 +78,7 @@ export default function Modal() {
     <Modal1
       isOpen={modalIsOpen}
       onRequestClose={closeModal}
-      contentLabel="Example Modal"
+      contentLabel="Send a message"
       closeTimeoutMS={500}
       className={{
         base: `${styles.baseContent}`,
@@ -92,17 +91,12 @@ export default function Modal() {
         beforeClose: `${styles.beforeCloseOverlay}`,
       }}
     >
-      <h1>
-        Thank you for your time{" "}
-        <span aria-label="Hi there" role="img">
-          ✌
-        </span>
-      </h1>
-      <h2>Please fill this form, and I'll be in touch with you</h2>
+      <h1>Send a message</h1>
+      <h2>I'll reply to the email address you enter.</h2>
       <form onSubmit={submitForm}>
         <ul>
           <li>
-            <label htmlFor="name">Name:</label>
+            <label htmlFor="userName">Name</label>
           </li>
           <li>
             <input
@@ -116,11 +110,11 @@ export default function Modal() {
         </ul>
         <ul>
           <li>
-            <label htmlFor="email">Email:</label>
+            <label htmlFor="userEmail">Email</label>
           </li>
           <li>
             <input
-              type="text"
+              type="email"
               id="userEmail"
               name="email"
               onChange={handleForm}
@@ -130,7 +124,7 @@ export default function Modal() {
         </ul>
         <ul>
           <li>
-            <label htmlFor="number">Phone Number</label>
+            <label htmlFor="userPhoneNumber">Phone (optional)</label>
           </li>
           <li>
             <input
@@ -143,7 +137,7 @@ export default function Modal() {
         </ul>
         <ul>
           <li>
-            <label htmlFor="message">Your message:</label>
+            <label htmlFor="userMessage">Message</label>
           </li>
           <li>
             <textarea
@@ -166,15 +160,15 @@ export default function Modal() {
                   : `${styles.submitButton} ${buttonDisabled}`
               }
             >
-              {allowSend ? "SUBMIT" : <SpinningWheel />}
+              {allowSend ? "Send message" : <SpinningWheel />}
             </button>
             <span>{submitMessage}</span>
           </div>
         </div>
       </form>
-      <div onClick={closeModal} className={`${styles.cross}`}>
-        <FontAwesomeIcon color="white" icon={faTimes} />{" "}
-      </div>
+      <button type="button" aria-label="Close" onClick={closeModal} className={`${styles.cross}`}>
+        <FontAwesomeIcon color="white" icon={faTimes} />
+      </button>
     </Modal1>
   );
 }

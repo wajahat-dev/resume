@@ -1,115 +1,93 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
+import Tilt from "../components/tilt";
+import { featuredProjects, moreProjects } from "../data/profile";
+
+function DemandArt() {
+  const rows = [
+    { width: 150, status: "New", tone: "#8CC2FF" },
+    { width: 190, status: "In progress", tone: "#F4B740" },
+    { width: 120, status: "Done", tone: "#7FD1A8" },
+  ];
+  return (
+    <svg viewBox="0 0 400 220" className="art" aria-hidden="true">
+      {rows.map((row, i) => (
+        <g key={row.status} transform={`translate(40 ${30 + i * 58})`}>
+          <rect width="320" height="44" rx="10" fill="#222E5E" stroke="#33407A" />
+          <rect x="16" y="13" width={row.width} height="8" rx="4" fill="#A3ACCB" fillOpacity="0.55" />
+          <rect x="16" y="27" width={row.width * 0.6} height="6" rx="3" fill="#A3ACCB" fillOpacity="0.25" />
+          <rect x="222" y="11" width="84" height="22" rx="11" fill={row.tone} fillOpacity="0.18" stroke={row.tone} />
+          <text x="264" y="26" textAnchor="middle" fontSize="11" fontWeight="600" fill={row.tone}>
+            {row.status}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function UniArt() {
+  return (
+    <svg viewBox="0 0 400 220" className="art" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => {
+        const height = 30 + i * 18;
+        return (
+          <g key={i} transform={`translate(${44 + i * 42} 0)`}>
+            <rect y={180 - height} width="28" height={height} rx="6" fill={i === 7 ? "#F4B740" : "#33407A"} />
+            <text x="14" y="204" textAnchor="middle" fontSize="12" fill="#A3ACCB">
+              {i + 1}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const art = { demand: DemandArt, uni: UniArt };
 
 export default function Projects() {
-  const projects = [
-    {
-      title: "SuperSecure Project",
-      description: "A comprehensive security solution designed to protect applications from various cyber threats, including data leakage, insecure APIs, and third-party integration risks. Built with modern security best practices.",
-      technologies: ["React.js", "TypeScript", ".NET Core", "Security"],
-      liveUrl: "https://lbs-rmnmtqz5i-wajahat-dev.vercel.app/",
-      github: "https://github.com/wajahat-dev",
-    },
-    {
-      title: "Crypto App",
-      description: "A user-friendly cryptocurrency application that enables secure storage, management, and transactions of various digital assets. Features real-time market data and portfolio tracking.",
-      technologies: ["React.js", "JavaScript", "Node.js", "Blockchain"],
-      liveUrl: "https://invoice-a4.vercel.app/",
-      github: "https://github.com/wajahat-dev",
-    },
-    {
-      title: "SendMyDetails",
-      description: "A secure platform facilitating the sharing of personal information and demands with trusted entities, ensuring data privacy and integrity. Streamlined communication solution.",
-      technologies: ["React.js", "TypeScript", "Node.js", "Security"],
-      liveUrl: "https://sendmydemand.com/",
-      github: "https://github.com/wajahat-dev",
-    },
-    {
-      title: "Infringement Control",
-      description: "A comprehensive tool designed to monitor and manage intellectual property rights, helping users detect and address potential infringements. Automated monitoring and reporting system.",
-      technologies: ["React.js", "TypeScript", ".NET Core", "API Integration"],
-      liveUrl: "https://infringement-control.vercel.app/",
-      github: "https://github.com/wajahat-dev",
-    },
-    {
-      title: "Unity Business Solutions",
-      description: "A comprehensive business solutions platform offering corporate branding, office supplies, digital marketing, event management, and global travel services. End-to-end business solution provider.",
-      technologies: ["React.js", "TypeScript", "Node.js", "Full-Stack"],
-      liveUrl: "https://unitybusiness.solutions/",
-      github: "https://github.com/wajahat-dev",
-    },
-    {
-      title: "Trip and Travel",
-      description: "A full-featured travel platform for planning vacations with visa assistance, hotel bookings, worldwide travel insurance, international and domestic tours, and Umrah services. Complete travel management solution.",
-      technologies: ["React.js", "TypeScript", "Node.js", "AWS", "Payment Integration"],
-      liveUrl: "https://tripntravel.pk/",
-      github: "https://github.com/wajahat-dev",
-    },
-  ];
-
   return (
-    <section className="container">
-      <div className="containerCont sectionCont sectionContProjects">
-        <div id="projects" className="target"></div>
-        <header>
-          <h2>Projects</h2>
+    <section className="block" id="work">
+      <div className="wrap">
+        <header className="block__head">
+          <h2>Selected work</h2>
+          <p>Products I've built and shipped outside my day job, plus websites for clients.</p>
         </header>
-        <div className="cardContainer">
-          <div className="card">
-            <div className="cardContent">
-              {projects.map((project, index) => (
-                <div key={index} className="cardCont">
+
+        <div className="work">
+          {featuredProjects.map((project) => {
+            const Art = art[project.id];
+            return (
+              <Tilt as="article" key={project.id} max={7} className="project">
+                <div className="project__plane">
+                  <Art />
+                </div>
+                <div className="project__body">
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
-                  <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
-                    <strong>Technologies: </strong>
-                    <span>{project.technologies.join(" • ")}</span>
-                  </div>
-                  <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "1rem" }}>
-                    {project.liveUrl && (
-                      <a
-                        target="_blank"
-                        href={project.liveUrl}
-                        rel="noopener noreferrer"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.5rem",
-                          color: "var(--red)",
-                          textDecoration: "none",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        <FontAwesomeIcon icon={faExternalLinkAlt} />
-                        <span>Live Demo</span>
-                      </a>
-                    )}
-                    {project.github && (
-                      <a
-                        target="_blank"
-                        href={project.github}
-                        rel="noopener noreferrer"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.5rem",
-                          color: "var(--red)",
-                          textDecoration: "none",
-                        }}
-                      >
-                        <FontAwesomeIcon icon={faGithub} />
-                        <span>View on GitHub</span>
-                      </a>
-                    )}
-                  </div>
+                  <p className="project__stack">Built with {project.stack.join(", ")}</p>
+                  <a className="textLink" href={project.link.href} target="_blank" rel="noopener noreferrer">
+                    {project.link.label}
+                  </a>
                 </div>
-              ))}
-            </div>
-          </div>
+              </Tilt>
+            );
+          })}
+        </div>
+
+        <div className="more">
+          <h3>More projects</h3>
+          <ul>
+            {moreProjects.map((project) => (
+              <li key={project.title}>
+                <a href={project.href} target="_blank" rel="noopener noreferrer">
+                  {project.title}
+                </a>
+                <p>{project.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
   );
 }
-

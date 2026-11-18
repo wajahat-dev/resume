@@ -16,23 +16,32 @@ export default function AboutMe() {
         <header>
           <h2>about me</h2>
           <h3>
-            Hi! My name is Wajahat,{' '}
-            <span className="colorRed">Web Developer</span>
+            Hi! I'm Wajahat Ali,{' '}
+            <span className="colorRed">Full Stack Software Engineer</span>
           </h3>
         </header>
 
         <p>
-        I am a software engineer with expertise in full-stack development, specializing in modern web technologies. 
-        I have extensive experience developing responsive user interfaces with React.js, TypeScript, and JavaScript, 
-        and designing scalable backend services using .NET Core APIs. My work includes implementing micro-frontend 
-        architectures, integrating cloud services like AWS (EC2, S3), and writing comprehensive test suites with Jest 
-        and Cypress. I am proficient in technologies including C#, TypeScript, JavaScript, Node.js, React.js, Redux, 
-        Docker, Git, AWS, RESTful APIs, and GraphQL.
+          I'm a Full Stack Software Engineer with 5+ years of experience
+          building scalable, user-centric web applications with React.js,
+          Next.js, TypeScript and Node.js. I work across frontend architecture,
+          REST API development, centralized authentication (SSO), performance
+          optimization, code review and CI/CD with AWS, Docker, Jenkins and
+          Azure DevOps.
         </p>
         <p>
-          I am very passionate and dedicated to my work, i have plenty of
-          problem solving, communication and leadership skills; and I'm very
-          good at teamwork. You can get in touch with me by filling this{' '}
+          I've improved application performance and data processing speed by
+          up to 35% across fintech, ERP and monitoring products. I'm currently
+          pursuing a Master's Degree in Data Science at the University of
+          Messina, Italy, building skills in Python, data analysis and machine
+          learning.
+        </p>
+        <p>
+          Based in Messina, Italy (CET / UTC+1). I hold an Italian student
+          residence permit and am eligible to work up to 20 hours/week.
+        </p>
+        <p>
+          You can get in touch with me by filling this{' '}
           <strong>
             <a onClick={openModal}>📄form</a>
           </strong>

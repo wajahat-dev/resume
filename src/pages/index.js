@@ -1,64 +1,47 @@
 import Head from "next/head";
 import NavBar from "../sections/navBar";
 import Banner from "../sections/banner";
-import AboutMe from "../sections/aboutMe";
-import Education from "../sections/education";
+import Projects from "../sections/projects";
 import Experience from "../sections/experience";
 import Skills from "../sections/skills";
-import Projects from "../sections/projects";
+import Education from "../sections/education";
+import Contact from "../sections/contact";
 import Modal from "../components/modal";
-import { Contexto } from "../appContext";
-import { useContext } from "react";
+
+const domainName = "https://wajahatali.vercel.app";
+const title = "Wajahat Ali | Full Stack Software Engineer";
+const description =
+  "Wajahat Ali, full stack software engineer with 5+ years of experience in React.js, Next.js, TypeScript and Node.js across fintech, ERP and monitoring products. Based in Pakistan.";
 
 export default function Home() {
-  const { navResOpen, setNavResOpen } = useContext(Contexto);
-  const closeNavRes = () => {
-    if (navResOpen) {
-      setNavResOpen(() => false);
-    }
-  };
-  const domainName= ""
   return (
     <>
       <Head>
-        <title>Wajahat</title>
-        <link rel="image_src" href={`${domainName}/images/profilePicture.png`}/>
-        <meta
-          name="description"
-          content="Hey, this is my personal website. You can take a look at my resume, download my CV and see how you can contact me."
-        />
-        <meta property="og:title" content="Wajahat" />
-        <meta property="og:site_name" content="Wajahat" />
-        <meta property="og:url" content={`${domainName}/`}  />
-        <meta
-          property="og:description"
-          content="Hey, this is my personal website. You can take a look at my resume, download my CV and see how you can contact me"
-        />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="image_src" href={`${domainName}/images/wajahat.jpg`} />
+        <meta property="og:title" content={title} />
+        <meta property="og:site_name" content="Wajahat Ali" />
+        <meta property="og:url" content={`${domainName}/`} />
+        <meta property="og:description" content={description} />
         <meta property="og:type" content="profile" />
-        <meta
-          property="og:image"
-          content={`${domainName}/images/profilePicture.png`}
-        />
-        <meta property="og:image:width" content="1580"/>
-        <meta property="og:image:height" content="790"/>
-        <meta name="twitter:image" content={`${domainName}/images/profilePicture.png`}/>
+        <meta property="profile:first_name" content="Wajahat" />
+        <meta property="profile:last_name" content="Ali" />
+        <meta property="og:image" content={`${domainName}/images/wajahat.jpg`} />
+        <meta property="og:image:width" content="864" />
+        <meta property="og:image:height" content="1080" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:image" content={`${domainName}/images/wajahat.jpg`} />
       </Head>
       <Modal />
       <NavBar />
-      <main onClick={closeNavRes}>
+      <main>
         <Banner />
-        <AboutMe />
-        <div id="projects" className="target"></div>
         <Projects />
-        <section className="container">
-          <div className="containerCont rowFlexRes breakExpEduc">
-            <Experience />
-            <Education />
-          </div>
-        </section>
-        <div id="skills" className="target"></div>
-
+        <Experience />
         <Skills />
+        <Education />
+        <Contact />
       </main>
     </>
   );
