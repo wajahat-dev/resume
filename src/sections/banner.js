@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub, faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
 import { Contexto } from "../appContext";
@@ -28,9 +28,34 @@ const fixFields = [
 
 export default function Banner() {
   const { setIsOpen } = useContext(Contexto);
+  const heroRef = useRef(null);
+
+  // As the hero scrolls away, tip the 3D scene back and push it into depth.
+  useEffect(() => {
+    const hero = heroRef.current && heroRef.current.querySelector(".stage");
+    if (!hero || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      const progress = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.9)));
+      hero.style.setProperty("--srx", `${progress * 22}deg`);
+      hero.style.setProperty("--sz", `${progress * -120}px`);
+      hero.style.setProperty("--sfade", `${1 - progress * 0.6}`);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
-    <section className="hero" id="top">
+    <Tilt as="section" className="hero" id="top" restX={6} restY={-16} max={9} shift={16} drag>
+      <div ref={heroRef} className="hero__frame">
       <div className="wrap hero__inner">
         <div className="hero__copy">
           <h1 className="hero__name">
@@ -76,7 +101,7 @@ export default function Banner() {
           </div>
         </div>
 
-        <Tilt className="stage" restX={6} restY={-16} max={9}>
+        <div className="stage">
           <div className="rig">
             <div className="pane pane--log layer" aria-hidden="true">
               <div className="pane__bar">
@@ -99,6 +124,7 @@ export default function Banner() {
             <div className="plate plate--1 layer" aria-hidden="true" />
             <figure className="portrait layer">
               <img src={person.photo} alt="Portrait of Wajahat Ali" width="864" height="1080" />
+              <span className="portrait__sheen" aria-hidden="true" />
             </figure>
 
             <div className="pane pane--fix layer" aria-hidden="true">
@@ -117,8 +143,9 @@ export default function Banner() {
 
             <p className="status layer">Based in Pakistan</p>
           </div>
-        </Tilt>
+        </div>
       </div>
-    </section>
+      </div>
+    </Tilt>
   );
 }

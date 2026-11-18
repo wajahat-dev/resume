@@ -57,7 +57,7 @@ export default function Projects() {
           {featuredProjects.map((project) => {
             const Art = art[project.id];
             return (
-              <Tilt as="article" key={project.id} max={7} className="project">
+              <Tilt as="article" key={project.id} max={7} shift={14} className="project">
                 <div className="project__plane">
                   <Art />
                 </div>
