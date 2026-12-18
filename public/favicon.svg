@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "WA" on a marigold slab, extruded down-right like the site's 3D panels -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="0.55" stop-color="#f4b740"/>
+      <stop offset="1" stop-color="#e3a12a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b47b1c"/>
+      <stop offset="1" stop-color="#7d520c"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- cast shadow -->
+  <rect x="11" y="13" width="49" height="49" rx="12" fill="#04061a" opacity="0.35"/>
+  <!-- extruded edge -->
+  <rect x="9" y="9" width="49" height="49" rx="12" fill="url(#edge)"/>
+  <rect x="7" y="7" width="49" height="49" rx="12" fill="#9c6a12"/>
+  <rect x="5" y="5" width="49" height="49" rx="12" fill="#c98f27"/>
+  <!-- top face -->
+  <rect x="3" y="3" width="49" height="49" rx="12" fill="url(#face)"/>
+  <path d="M15 3.6h25a11.4 11.4 0 0 1 11.4 11.4v4C40 13 24 12 3.6 22v-7A11.4 11.4 0 0 1 15 3.6z" fill="url(#shine)"/>
+
+  <!-- WA monogram -->
+  <g fill="none" stroke="#1d1606" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 17.5 15 37.5 19.75 24.5 24.5 37.5 29 17.5"/>
+    <path d="M31.5 37.5 37.75 17.5 44 37.5M34.2 30.5h7.1"/>
+  </g>
+</svg>
