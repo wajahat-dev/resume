@@ -65,9 +65,9 @@ export default function Banner() {
           </h1>
           <p className="hero__role">{person.role}</p>
           <p className="hero__lede">
-            I build fintech web apps with React, Next.js, TypeScript and
-            Node.js: certification tools, risk engines, log monitoring and
-            single sign-on across a whole product suite.
+            I build fast, responsive fintech frontends with React, TypeScript
+            and JavaScript: certification tools, risk assessment, log
+            monitoring and single sign-on across a whole product suite.
           </p>
 
           <dl className="hero__facts">

@@ -9,9 +9,9 @@ import Contact from "../sections/contact";
 import Modal from "../components/modal";
 
 const domainName = "https://wajahatali.vercel.app";
-const title = "Wajahat Ali | Full Stack Software Engineer";
+const title = "Wajahat Ali | Frontend Engineer";
 const description =
-  "Wajahat Ali, full stack software engineer with 5+ years of experience in React.js, Next.js, TypeScript and Node.js across fintech, ERP and monitoring products. Based in Pakistan.";
+  "Wajahat Ali, frontend-focused software engineer with 5+ years of experience in React.js, TypeScript and JavaScript across fintech, ERP and monitoring products. Based in Pakistan.";
 
 export default function Home() {
   return (

@@ -21,7 +21,7 @@ export default function Contact() {
     <section className="contact" id="contact">
       <div className="wrap">
         <Tilt className="contact__slab" max={3}>
-          <h2>Need a full stack engineer?</h2>
+          <h2>Need a frontend engineer?</h2>
           <p>I'm available full time for on-site, hybrid or remote roles.</p>
           <div className="contact__emailRow">
             <a className="contact__email" href={`mailto:${person.email}`}>

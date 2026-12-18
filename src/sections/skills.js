@@ -74,7 +74,7 @@ export default function Skills() {
         <header className="block__head block__head--row">
           <div>
             <h2>Skills</h2>
-            <p>The tools I use day to day, from frontend and backend to cloud and data.</p>
+            <p>The tools I use day to day, from React and TypeScript to testing, tooling and AI-assisted development.</p>
           </div>
           <button
             type="button"

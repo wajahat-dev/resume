@@ -2,7 +2,7 @@
 
 export const person = {
   name: "Wajahat Ali",
-  role: "Full stack software engineer",
+  role: "Frontend engineer · React.js · TypeScript",
   email: "aliwajahat021@gmail.com",
   linkedin: "https://www.linkedin.com/in/wajahat-dev/",
   github: "https://github.com/wajahat-dev",
@@ -13,30 +13,32 @@ export const person = {
 export const jobs = [
   {
     period: "Feb 2024 – Present",
-    title: "Full Stack Software Engineer",
+    title: "Software Engineer",
     company: "Logiciel Services",
-    location: "Remote, Karachi",
+    location: "Karachi",
     points: [
-      "Developed the frontend of the FIX Certifications web app using React.js and TypeScript, improving interface responsiveness and usability by 30%.",
-      "Built a real-time Log Monitoring dashboard that consolidates engine logs, improving data visualization and monitoring efficiency by 25%.",
-      "Delivered full stack features for the V-Flex web app, building Node.js REST APIs and UI optimizations that increased data processing speed by 35% and reduced latency across modules.",
-      "Developed frontend modules for the Risk Engine web app, streamlining risk reassessment workflows and improving module usability.",
-      "Contributed to the frontend and backend of the Centralized Identity Server (CIS), enabling single sign-on (SSO) authentication across all company products and improving security and reliability.",
-      "Reviewed and merged team pull requests, reported and resolved bugs, and reduced post-release issues by 30%.",
-      "Applied frontend and backend performance optimizations, improving overall application performance by 35% and reducing page load times.",
+      "Built the frontend of a FIX protocol certification platform for trading clients with React.js and TypeScript, improving interface responsiveness and usability by 30%.",
+      "Developed a real-time Log Monitoring dashboard that consolidates engine logs into one interface, improving data visualization and monitoring efficiency by 25%.",
+      "Applied frontend performance optimizations that improved overall application performance by 35% and reduced page load times.",
+      "Delivered frontend features and UI optimizations for an ERP / business web app, improving UI performance and reducing load times across modules.",
+      "Developed frontend modules for a fintech risk assessment platform, streamlining risk reassessment workflows and improving module usability.",
+      "Developed the frontend of a company-wide SSO / login portal with multi-language support and white-labelling, enabling single sign-on across all company products.",
+      "Reviewed and merged team pull requests and resolved bugs, reducing post-release issues by 30%.",
+      "Used AI coding tools (GitHub Copilot, Claude) to speed up component development, debugging and unit test writing.",
+      "Serve as the team's Scrum Champion, promoting Agile / Scrum practices across sprints.",
     ],
   },
   {
     period: "Oct 2021 – Feb 2024",
-    title: "Full Stack Software Engineer (Frontend Focus)",
+    title: "Software Engineer",
     company: "KCompute",
     location: "Karachi",
     points: [
-      "Migrated a legacy back-office ERP application to a modern React.js frontend, improving system usability and efficiency by 35%.",
-      "Developed backend REST APIs for the Transaction, Accounts Payable and Reporting modules, ensuring seamless data flow and integration.",
-      "Built the Accounts Payable module to automate workflows and reduce manual data-entry errors, and the Transaction module to optimize data processing and user interactions.",
+      "Migrated a legacy FoxPro-based back-office ERP application to a modern React.js frontend, improving system usability and efficiency by 35%.",
+      "Built reusable React UI components shared across modules, and reviewed pull requests before merges, improving code quality and stability by 30%.",
+      "Developed the Accounts Payable and Transaction module interfaces to automate workflows, reduce manual data-entry errors and improve user interactions.",
+      "Integrated REST APIs for the Transaction, Accounts Payable and Reporting modules into the React frontend, ensuring seamless data flow.",
       "Improved report generation time and accuracy by 20% in the Convert Report module.",
-      "Built reusable React UI components shared across modules and reviewed pull requests before merges, improving code quality and stability by 30%.",
     ],
   },
 ];
@@ -97,28 +99,26 @@ export const moreProjects = [
 ];
 
 export const skillGroups = [
-  { title: "Languages", items: ["JavaScript (ES6+)", "TypeScript", "Python", "HTML5", "CSS3", "SQL"] },
   {
     title: "Frontend",
-    items: ["React.js", "Next.js (SSR, SEO)", "Redux", "React Native", "Expo", "Material UI", "Tailwind CSS", "Responsive design", "UI/UX development", "JSON-driven UI"],
+    items: ["React.js", "TypeScript", "JavaScript (ES6+)", "Redux", "HTML5", "CSS3", "Tailwind CSS", "Material UI", "Responsive design", "UI/UX development", "Reusable component design"],
+  },
+  { title: "Mobile", items: ["React Native", "Expo"] },
+  {
+    title: "Data and UI integration",
+    items: ["REST APIs", "GraphQL", "JSON-driven UI (JSON Mock Server)", "Real-time dashboards", "Data visualization", "Authentication and SSO"],
   },
   {
-    title: "Backend",
-    items: ["Node.js", "Express.js", "REST APIs", "GraphQL", "Microservices", "Authentication and SSO", "Web3.js"],
-  },
-  { title: "Databases", items: ["PostgreSQL", "MongoDB", "Firebase", "AWS DynamoDB"] },
-  {
-    title: "Data science",
-    items: ["Pandas", "NumPy", "Matplotlib", "scikit-learn", "Data analysis", "Data visualization", "Machine learning fundamentals"],
-  },
-  { title: "Testing", items: ["Unit testing", "Jest", "Cypress", "Selenium"] },
-  {
-    title: "DevOps and cloud",
-    items: ["AWS (EC2, S3, DynamoDB, CodeCommit)", "Docker", "Kubernetes", "Jenkins", "CI/CD", "Azure DevOps", "Git", "GitHub"],
+    title: "Performance and quality",
+    items: ["Performance optimization", "Page-load reduction", "Debugging", "Unit testing", "Jest", "Cypress", "Selenium", "Code review"],
   },
   {
-    title: "Ways of working",
-    items: ["Agile / Scrum", "JIRA", "Code review", "Pull requests", "Performance optimization", "Debugging"],
+    title: "AI-assisted development",
+    items: ["GitHub Copilot", "ChatGPT", "Claude", "Code generation", "Debugging", "Refactoring", "Test writing"],
+  },
+  {
+    title: "Tools and DevOps",
+    items: ["Git", "GitHub", "CI/CD", "Jenkins", "Docker", "AWS (EC2, S3)", "JIRA", "Agile / Scrum"],
   },
 ];
 
