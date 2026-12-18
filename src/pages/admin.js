@@ -1,13 +1,9 @@
 // Content editor for the portfolio.
-// It reads src/data/profile.json from GitHub, lets you edit every field, and
-// commits the result back. Vercel rebuilds the site on each commit.
-// The GitHub token stays in this browser; it is never sent anywhere but api.github.com.
+// Log in with the username and password set in Vercel. The server (/api/admin/*)
+// reads src/data/profile.json from GitHub, and commits your edits back with its
+// own GitHub token, which never reaches the browser. Vercel rebuilds on each commit.
 import Head from "next/head";
 import { useEffect, useState } from "react";
-
-const DEFAULT_REPO = { owner: "wajahat-dev", repo: "resume", branch: "master" };
-const DATA_PATH = "src/data/profile.json";
-const STORE_KEY = "portfolio-admin";
 
 const TAB_LABELS = {
   site: "Page & SEO",
@@ -24,25 +20,21 @@ const TAB_LABELS = {
   languages: "Languages",
 };
 
-// ---------- GitHub helpers ----------
+// ---------- server helpers ----------
 
-function encodePath(path) {
-  return path.split("/").map(encodeURIComponent).join("/");
-}
-
-function toBase64Utf8(text) {
-  const bytes = new TextEncoder().encode(text);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+async function api(path, options = {}) {
+  const res = await fetch(`/api/admin/${path}`, {
+    credentials: "same-origin",
+    ...options,
+    headers: options.body ? { "Content-Type": "application/json" } : {},
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(body.error || `Request failed (${res.status}).`);
+    error.status = res.status;
+    throw error;
   }
-  return btoa(binary);
-}
-
-function fromBase64Utf8(b64) {
-  const binary = atob(b64.replace(/\s/g, ""));
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return body;
 }
 
 function fileToBase64(file) {
@@ -51,39 +43,6 @@ function fileToBase64(file) {
     reader.onload = () => resolve(String(reader.result).split(",")[1]);
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
-  });
-}
-
-async function github(cfg, path, options = {}) {
-  const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodePath(path)}`;
-  const res = await fetch(options.method ? url : `${url}?ref=${encodeURIComponent(cfg.branch)}`, {
-    ...options,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${cfg.token}`,
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-    },
-  });
-  if (res.status === 404 && !options.method) return null;
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const hint =
-      res.status === 401
-        ? " (token is wrong or expired)"
-        : res.status === 403 || res.status === 404
-        ? " (token needs Contents: read and write on this repository)"
-        : res.status === 409
-        ? " (the file changed on GitHub: reload and try again)"
-        : "";
-    throw new Error(`GitHub ${res.status}: ${body.message || res.statusText}${hint}`);
-  }
-  return body;
-}
-
-async function putFile(cfg, path, base64Content, message, sha) {
-  return github(cfg, path, {
-    method: "PUT",
-    body: JSON.stringify({ message, content: base64Content, branch: cfg.branch, ...(sha ? { sha } : {}) }),
   });
 }
 
@@ -204,8 +163,9 @@ function Editor({ value, onChange, path }) {
 // ---------- page ----------
 
 export default function Admin() {
-  const [cfg, setCfg] = useState({ ...DEFAULT_REPO, token: "" });
-  const [remember, setRemember] = useState(true);
+  const [login, setLogin] = useState({ username: "", password: "" });
+  const [checking, setChecking] = useState(true);
+  const [missing, setMissing] = useState([]);
   const [data, setData] = useState(null);
   const [sha, setSha] = useState(null);
   const [saved, setSaved] = useState("");
@@ -213,13 +173,6 @@ export default function Admin() {
   const [raw, setRaw] = useState("");
   const [status, setStatus] = useState({ tone: "", text: "" });
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (stored) setCfg((c) => ({ ...c, ...stored }));
-    } catch (e) {}
-  }, []);
 
   const dirty = data && JSON.stringify(data) !== saved;
 
@@ -240,26 +193,43 @@ export default function Admin() {
     try {
       await fn();
     } catch (err) {
-      say("error", err.message);
+      if (err.status === 401) {
+        setData(null);
+        say("error", "Your session ended. Please log in again.");
+      } else {
+        say("error", err.message);
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const connect = (e) =>
+  async function loadContent() {
+    say("", "Loading content from GitHub…");
+    const result = await api("content");
+    setData(result.data);
+    setSaved(JSON.stringify(result.data));
+    setSha(result.sha);
+    say("ok", "Content loaded.");
+  }
+
+  // On open: if already logged in, load straight away.
+  useEffect(() => {
+    api("session")
+      .then((s) => {
+        setMissing(s.missing || []);
+        if (s.loggedIn) return run(loadContent);
+      })
+      .catch((err) => say("error", err.message))
+      .then(() => setChecking(false));
+  }, []);
+
+  const logIn = (e) =>
     run(async () => {
-      if (e) e.preventDefault();
-      if (!cfg.token) throw new Error("Paste a GitHub token first.");
-      say("", "Loading content from GitHub…");
-      const file = await github(cfg, DATA_PATH);
-      if (!file) throw new Error(`${DATA_PATH} was not found on branch ${cfg.branch}.`);
-      const parsed = JSON.parse(fromBase64Utf8(file.content));
-      setData(parsed);
-      setSaved(JSON.stringify(parsed));
-      setSha(file.sha);
-      if (remember) localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
-      else localStorage.removeItem(STORE_KEY);
-      say("ok", `Loaded from ${cfg.owner}/${cfg.repo} (${cfg.branch}).`);
+      e.preventDefault();
+      await api("session", { method: "POST", body: JSON.stringify(login) });
+      setLogin({ username: "", password: "" });
+      await loadContent();
     });
 
   const publish = () =>
@@ -267,37 +237,40 @@ export default function Admin() {
       let toSave = data;
       if (tab === "__raw") toSave = JSON.parse(raw);
       say("", "Publishing to GitHub…");
-      const text = JSON.stringify(toSave, null, 2) + "\n";
-      const result = await putFile(cfg, DATA_PATH, toBase64Utf8(text), "Update portfolio content from admin", sha);
-      setSha(result.content.sha);
+      const result = await api("content", { method: "PUT", body: JSON.stringify({ data: toSave, sha }) });
+      setSha(result.sha);
       setData(toSave);
       setSaved(JSON.stringify(toSave));
       say("ok", "Published. Vercel is rebuilding the site; changes go live in about 1–3 minutes.");
     });
 
-  const uploadFile = (file, field, folder, label) =>
+  const uploadFile = (input, kind, label) =>
     run(async () => {
+      const file = input.files[0];
+      input.value = "";
       if (!file) return;
-      if (file.size > 20 * 1024 * 1024) throw new Error("File is larger than 20 MB.");
-      const publicPath = field === "cv" ? data.person.cv : `/${folder}/${file.name}`;
-      const repoPath = `public${publicPath}`;
+      if (file.size > 3 * 1024 * 1024) throw new Error("File is larger than 3 MB. Please compress it first.");
       say("", `Uploading ${label}…`);
-      const existing = await github(cfg, repoPath);
-      await putFile(cfg, repoPath, await fileToBase64(file), `Upload ${label} from admin`, existing && existing.sha);
-      if (field !== "cv" && data.person[field] !== publicPath) {
-        setData({ ...data, person: { ...data.person, [field]: publicPath } });
-        say("ok", `${label} uploaded. Press "Publish changes" to point the site at the new file.`);
+      const result = await api("upload", {
+        method: "POST",
+        body: JSON.stringify({ kind, name: file.name, content: await fileToBase64(file) }),
+      });
+      if (kind === "photo" && data.person.photo !== result.path) {
+        setData({ ...data, person: { ...data.person, photo: result.path } });
+        say("ok", `${label} uploaded. Press "Publish changes" to show the new photo on the site.`);
       } else {
         say("ok", `${label} uploaded. The site will serve it after Vercel rebuilds (about 1–3 minutes).`);
       }
     });
 
-  const signOut = () => {
-    localStorage.removeItem(STORE_KEY);
-    setCfg({ ...DEFAULT_REPO, token: "" });
-    setData(null);
-    say("", "Signed out. The token was removed from this browser.");
-  };
+  const signOut = () =>
+    run(async () => {
+      if (dirty && !window.confirm("You have unpublished changes. Log out anyway?")) return;
+      await api("session", { method: "DELETE" });
+      setData(null);
+      setSaved("");
+      say("", "Logged out.");
+    });
 
   const openRaw = () => {
     setRaw(JSON.stringify(data, null, 2));
@@ -334,7 +307,7 @@ export default function Admin() {
               View site ↗
             </a>
             <button type="button" className="ghost" onClick={signOut}>
-              Sign out
+              Log out
             </button>
             <button type="button" className="primary" onClick={publish} disabled={busy || (!dirty && tab !== "__raw")}>
               {dirty || tab === "__raw" ? "Publish changes" : "No changes"}
@@ -346,45 +319,51 @@ export default function Admin() {
       {status.text && <p className={`status status--${status.tone || "info"}`} role="status">{status.text}</p>}
 
       {!data ? (
-        <form className="card login" onSubmit={connect}>
-          <h2>Connect to GitHub</h2>
-          <p>
-            Create a <strong>fine-grained personal access token</strong> on GitHub (Settings → Developer settings →
-            Fine-grained tokens) with access to only the <code>{cfg.repo}</code> repository and{" "}
-            <strong>Contents: Read and write</strong>. Paste it below. It is kept only in this browser.
-          </p>
-          <div className="grid3">
-            <label className="field">
-              <span className="field__label">Owner</span>
-              <input value={cfg.owner} onChange={(e) => setCfg({ ...cfg, owner: e.target.value.trim() })} />
-            </label>
-            <label className="field">
-              <span className="field__label">Repository</span>
-              <input value={cfg.repo} onChange={(e) => setCfg({ ...cfg, repo: e.target.value.trim() })} />
-            </label>
-            <label className="field">
-              <span className="field__label">Branch</span>
-              <input value={cfg.branch} onChange={(e) => setCfg({ ...cfg, branch: e.target.value.trim() })} />
-            </label>
+        checking ? (
+          <p className="muted">Checking your session…</p>
+        ) : missing.length ? (
+          <div className="card login">
+            <h2>Admin is not set up yet</h2>
+            <p>
+              In Vercel, open the project → <strong>Settings → Environment Variables</strong> and add:
+            </p>
+            <ul className="muted">
+              {missing.map((name) => (
+                <li key={name}>
+                  <code>{name}</code>
+                </li>
+              ))}
+            </ul>
+            <p>Then redeploy the site and open this page again.</p>
           </div>
-          <label className="field">
-            <span className="field__label">GitHub token</span>
-            <input
-              type="password"
-              autoComplete="off"
-              value={cfg.token}
-              onChange={(e) => setCfg({ ...cfg, token: e.target.value.trim() })}
-              placeholder="github_pat_…"
-            />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            Remember on this browser
-          </label>
-          <button type="submit" className="primary" disabled={busy}>
-            {busy ? "Connecting…" : "Load content"}
-          </button>
-        </form>
+        ) : (
+          <form className="card login" onSubmit={logIn}>
+            <h2>Log in</h2>
+            <label className="field">
+              <span className="field__label">Username</span>
+              <input
+                type="text"
+                autoComplete="username"
+                required
+                value={login.username}
+                onChange={(e) => setLogin({ ...login, username: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span className="field__label">Password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={login.password}
+                onChange={(e) => setLogin({ ...login, password: e.target.value })}
+              />
+            </label>
+            <button type="submit" className="primary" disabled={busy}>
+              {busy ? "Logging in…" : "Log in"}
+            </button>
+          </form>
+        )
       ) : (
         <div className="layout">
           <nav className="tabs" aria-label="Content sections">
@@ -410,14 +389,14 @@ export default function Admin() {
                   <p>
                     Replaces <code>{data.person.cv}</code>. Every "Download CV" button on the site uses this file.
                   </p>
-                  <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => uploadFile(e.target.files[0], "cv", "pdf", "CV")} />
+                  <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => uploadFile(e.target, "cv", "CV")} />
                 </div>
                 <div className="fileBox">
                   <h3>Profile photo</h3>
                   <p>
-                    Current: <code>{data.person.photo}</code>. Upload a JPG or PNG (portrait, about 864×1080).
+                    Current: <code>{data.person.photo}</code>. Upload a JPG, PNG or WebP (portrait, about 864×1080, under 3 MB).
                   </p>
-                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => uploadFile(e.target.files[0], "photo", "images", "Photo")} />
+                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => uploadFile(e.target, "photo", "Photo")} />
                 </div>
               </div>
             ) : tab === "__raw" ? (
