@@ -8,10 +8,13 @@ import Education from "../sections/education";
 import Contact from "../sections/contact";
 import Modal from "../components/modal";
 
-const domainName = "https://wajahatali.vercel.app";
-const title = "Wajahat Ali | Frontend Engineer";
-const description =
-  "Wajahat Ali, frontend-focused software engineer with 5+ years of experience in React.js, TypeScript and JavaScript across fintech, ERP and monitoring products. Based in Pakistan.";
+import { person, site } from "../data/profile";
+
+const domainName = site.domain;
+const title = site.title;
+const description = site.description;
+const [firstName, ...rest] = person.name.split(" ");
+const lastName = rest.join(" ");
 
 export default function Home() {
   return (
@@ -19,19 +22,19 @@ export default function Home() {
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="image_src" href={`${domainName}/images/wajahat.jpg`} />
+        <link rel="image_src" href={`${domainName}${person.photo}`} />
         <meta property="og:title" content={title} />
-        <meta property="og:site_name" content="Wajahat Ali" />
+        <meta property="og:site_name" content={person.name} />
         <meta property="og:url" content={`${domainName}/`} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="profile" />
-        <meta property="profile:first_name" content="Wajahat" />
-        <meta property="profile:last_name" content="Ali" />
-        <meta property="og:image" content={`${domainName}/images/wajahat.jpg`} />
+        <meta property="profile:first_name" content={firstName} />
+        <meta property="profile:last_name" content={lastName} />
+        <meta property="og:image" content={`${domainName}${person.photo}`} />
         <meta property="og:image:width" content="864" />
         <meta property="og:image:height" content="1080" />
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:image" content={`${domainName}/images/wajahat.jpg`} />
+        <meta name="twitter:image" content={`${domainName}${person.photo}`} />
       </Head>
       <Modal />
       <NavBar />

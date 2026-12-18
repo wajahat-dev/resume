@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { jobs } from "../data/profile";
+import { jobs, sections } from "../data/profile";
 
 // Make results easy to scan: wrap figures like "30%" in a highlight.
 function withMetrics(text) {
@@ -43,13 +43,13 @@ export default function Experience() {
     <section className="block" id="experience">
       <div className="wrap">
         <header className="block__head">
-          <h2>Experience</h2>
-          <p>Five years shipping production web apps for fintech, ERP and monitoring products.</p>
+          <h2>{sections.experience.title}</h2>
+          <p>{sections.experience.intro}</p>
         </header>
 
         <ol className="timeline" ref={listRef}>
           {jobs.map((job) => (
-            <li className="job" key={job.company}>
+            <li className="job" key={`${job.company}-${job.period}`}>
               <div className="job__when">
                 <strong>{job.period}</strong>
                 <span>{job.location}</span>
@@ -58,8 +58,8 @@ export default function Experience() {
                 <h3>{job.title}</h3>
                 <p className="job__company">{job.company}</p>
                 <ul className="job__points">
-                  {job.points.map((point) => (
-                    <li key={point}>{withMetrics(point)}</li>
+                  {job.points.map((point, i) => (
+                    <li key={i}>{withMetrics(point)}</li>
                   ))}
                 </ul>
               </div>

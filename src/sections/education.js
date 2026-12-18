@@ -1,12 +1,12 @@
-import { awards, certifications, degrees, languages } from "../data/profile";
+import { awards, certifications, degrees, languages, sections } from "../data/profile";
 
 export default function Education() {
   return (
     <section className="block" id="education">
       <div className="wrap">
         <header className="block__head">
-          <h2>Education</h2>
-          <p>A software engineering degree from Karachi, plus certifications in computer science, project management and cyber security.</p>
+          <h2>{sections.education.title}</h2>
+          <p>{sections.education.intro}</p>
         </header>
 
         <div className="edu">

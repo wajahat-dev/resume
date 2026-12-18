@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { Contexto } from "../appContext";
 import Tilt from "../components/tilt";
-import { person } from "../data/profile";
+import { person, sections } from "../data/profile";
 
 export default function Contact() {
   const { setIsOpen } = useContext(Contexto);
@@ -21,8 +21,8 @@ export default function Contact() {
     <section className="contact" id="contact">
       <div className="wrap">
         <Tilt className="contact__slab" max={3}>
-          <h2>Need a frontend engineer?</h2>
-          <p>I'm available full time for on-site, hybrid or remote roles.</p>
+          <h2>{sections.contact.title}</h2>
+          <p>{sections.contact.intro}</p>
           <div className="contact__emailRow">
             <a className="contact__email" href={`mailto:${person.email}`}>
               {person.email}

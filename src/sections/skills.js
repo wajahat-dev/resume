@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { skillGroups } from "../data/profile";
+import { sections, skillGroups } from "../data/profile";
 
 const count = skillGroups.length;
 const step = 360 / count;
@@ -73,8 +73,8 @@ export default function Skills() {
       <div className="wrap">
         <header className="block__head block__head--row">
           <div>
-            <h2>Skills</h2>
-            <p>The tools I use day to day, from React and TypeScript to testing, tooling and AI-assisted development.</p>
+            <h2>{sections.skills.title}</h2>
+            <p>{sections.skills.intro}</p>
           </div>
           <button
             type="button"

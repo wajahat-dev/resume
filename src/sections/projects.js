@@ -1,5 +1,5 @@
 import Tilt from "../components/tilt";
-import { featuredProjects, moreProjects } from "../data/profile";
+import { featuredProjects, moreProjects, sections } from "../data/profile";
 
 function DemandArt() {
   const rows = [
@@ -49,33 +49,39 @@ export default function Projects() {
     <section className="block" id="work">
       <div className="wrap">
         <header className="block__head">
-          <h2>Selected work</h2>
-          <p>Products I've built and shipped outside my day job, plus websites for clients.</p>
+          <h2>{sections.work.title}</h2>
+          <p>{sections.work.intro}</p>
         </header>
 
         <div className="work">
-          {featuredProjects.map((project) => {
-            const Art = art[project.id];
+          {featuredProjects.map((project, index) => {
+            // Projects added from /admin get one of the two drawings by position.
+            const Art = art[project.id] || (index % 2 ? UniArt : DemandArt);
             return (
-              <Tilt as="article" key={project.id} max={7} shift={14} className="project">
+              <Tilt as="article" key={project.id || project.title} max={7} shift={14} className="project">
                 <div className="project__plane">
                   <Art />
                 </div>
                 <div className="project__body">
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
-                  <p className="project__stack">Built with {project.stack.join(", ")}</p>
-                  <a className="textLink" href={project.link.href} target="_blank" rel="noopener noreferrer">
-                    {project.link.label}
-                  </a>
+                  {project.stack && project.stack.length > 0 && (
+                    <p className="project__stack">Built with {project.stack.join(", ")}</p>
+                  )}
+                  {project.link && project.link.href && (
+                    <a className="textLink" href={project.link.href} target="_blank" rel="noopener noreferrer">
+                      {project.link.label || project.link.href}
+                    </a>
+                  )}
                 </div>
               </Tilt>
             );
           })}
         </div>
 
+        {moreProjects.length > 0 && (
         <div className="more">
-          <h3>More projects</h3>
+          <h3>{sections.work.moreTitle}</h3>
           <ul>
             {moreProjects.map((project) => (
               <li key={project.title}>
@@ -87,6 +93,7 @@ export default function Projects() {
             ))}
           </ul>
         </div>
+        )}
       </div>
     </section>
   );

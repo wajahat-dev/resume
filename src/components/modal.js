@@ -8,6 +8,7 @@ import { timeout } from "./helpers";
 import emailjs from "emailjs-com";
 import { buttonDisabled } from "../styles/spinningWheel.module.css";
 import SpinningWheel from "../components/spinningWheel";
+import { person } from "../data/profile";
 
 export default function Modal() {
   const { modalIsOpen, setIsOpen } = useContext(Contexto);
@@ -51,7 +52,7 @@ export default function Modal() {
         if (result.status == 200) {
           setSubmitMessage(() => "Message sent. Thanks!");
         } else {
-          setSubmitMessage(() => "Message not sent. Please email aliwajahat021@gmail.com instead.");
+          setSubmitMessage(() => `Message not sent. Please email ${person.email} instead.`);
         }
         console.log("result:", result);
         await timeout(2);
@@ -65,7 +66,7 @@ export default function Modal() {
       if (allowSend) {
         setAllowSend(() => false);
         console.error(err);
-        setSubmitMessage(() => "Message not sent. Please email aliwajahat021@gmail.com instead.");
+        setSubmitMessage(() => `Message not sent. Please email ${person.email} instead.`);
         await timeout(2);
         closeModal();
         setSubmitMessage(() => "");

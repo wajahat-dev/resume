@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub, faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
 import { Contexto } from "../appContext";
 import Tilt from "../components/tilt";
-import { person } from "../data/profile";
+import { hero, person } from "../data/profile";
 
 const logLines = [
   { time: "14:02:11.204", source: "engine-02", level: "INFO", tone: "", text: "session logon SenderCompID=LGS" },
@@ -59,30 +59,23 @@ export default function Banner() {
       <div className="wrap hero__inner">
         <div className="hero__copy">
           <h1 className="hero__name">
-            Wajahat
-            <br />
-            Ali
+            {person.name.split(" ").map((word, i) => (
+              <span key={i}>
+                {i > 0 && <br />}
+                {word}
+              </span>
+            ))}
           </h1>
           <p className="hero__role">{person.role}</p>
-          <p className="hero__lede">
-            I build fast, responsive fintech frontends with React, TypeScript
-            and JavaScript: certification tools, risk assessment, log
-            monitoring and single sign-on across a whole product suite.
-          </p>
+          <p className="hero__lede">{hero.intro}</p>
 
           <dl className="hero__facts">
-            <div>
-              <dt>Experience</dt>
-              <dd>5+ years</dd>
-            </div>
-            <div>
-              <dt>Based in</dt>
-              <dd>Pakistan</dd>
-            </div>
-            <div>
-              <dt>Available</dt>
-              <dd>Full time</dd>
-            </div>
+            {hero.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
           </dl>
 
           <div className="hero__actions">
@@ -123,7 +116,7 @@ export default function Banner() {
             <div className="plate plate--2 layer" aria-hidden="true" />
             <div className="plate plate--1 layer" aria-hidden="true" />
             <figure className="portrait layer">
-              <img src={person.photo} alt="Portrait of Wajahat Ali" width="864" height="1080" />
+              <img src={person.photo} alt={`Portrait of ${person.name}`} width="864" height="1080" />
               <span className="portrait__sheen" aria-hidden="true" />
             </figure>
 
@@ -141,7 +134,7 @@ export default function Banner() {
               </code>
             </div>
 
-            <p className="status layer">Based in Pakistan</p>
+            {hero.status && <p className="status layer">{hero.status}</p>}
           </div>
         </div>
       </div>
