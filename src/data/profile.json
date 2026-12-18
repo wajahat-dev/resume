@@ -2,7 +2,8 @@
   "site": {
     "title": "Wajahat Ali | Frontend Engineer",
     "description": "Wajahat Ali, frontend-focused software engineer with 5+ years of experience in React.js, TypeScript and JavaScript across fintech, ERP and monitoring products. Based in Pakistan.",
-    "domain": "https://wajahatali.vercel.app"
+    "domain": "https://wajahatali.vercel.app",
+    "shareImage": ""
   },
   "person": {
     "name": "Wajahat Ali",
@@ -16,6 +17,7 @@
   "hero": {
     "intro": "I build fast, responsive fintech frontends with React, TypeScript and JavaScript: certification tools, risk assessment, log monitoring and single sign-on across a whole product suite.",
     "status": "Based in Pakistan",
+    "background": "",
     "facts": [
       { "label": "Experience", "value": "5+ years" },
       { "label": "Based in", "value": "Pakistan" },

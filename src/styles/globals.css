@@ -270,6 +270,26 @@ button {
   padding: 4.5rem 0 5.5rem;
   touch-action: pan-y;
 }
+/* Optional background image set from /admin; dimmed so the text stays readable */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+.hero__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(19, 27, 54, 0.92) 0%, rgba(19, 27, 54, 0.78) 45%, rgba(19, 27, 54, 0.55) 100%),
+    linear-gradient(0deg, var(--night) 0%, rgba(19, 27, 54, 0) 30%);
+}
+.hero__bg ~ .hero__frame {
+  position: relative;
+  z-index: 1;
+}
 .hero__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

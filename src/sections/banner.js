@@ -55,6 +55,9 @@ export default function Banner() {
 
   return (
     <Tilt as="section" className="hero" id="top" restX={6} restY={-16} max={9} shift={16} drag>
+      {hero.background && (
+        <div className="hero__bg" aria-hidden="true" style={{ backgroundImage: `url("${encodeURI(hero.background)}")` }} />
+      )}
       <div ref={heroRef} className="hero__frame">
       <div className="wrap hero__inner">
         <div className="hero__copy">

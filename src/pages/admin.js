@@ -46,6 +46,16 @@ function fileToBase64(file) {
   });
 }
 
+// Where each uploaded image is stored in profile.json.
+const IMAGE_FIELDS = {
+  photo: ["person", "photo"],
+  background: ["hero", "background"],
+  share: ["site", "shareImage"],
+};
+
+const getIn = (obj, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), obj);
+const setIn = (obj, [key, ...rest], value) => ({ ...obj, [key]: rest.length ? setIn(obj[key] || {}, rest, value) : value });
+
 // ---------- generic JSON editor ----------
 
 function humanize(key) {
@@ -255,9 +265,10 @@ export default function Admin() {
         method: "POST",
         body: JSON.stringify({ kind, name: file.name, content: await fileToBase64(file) }),
       });
-      if (kind === "photo" && data.person.photo !== result.path) {
-        setData({ ...data, person: { ...data.person, photo: result.path } });
-        say("ok", `${label} uploaded. Press "Publish changes" to show the new photo on the site.`);
+      const target = IMAGE_FIELDS[kind];
+      if (target && getIn(data, target) !== result.path) {
+        setData(setIn(data, target, result.path));
+        say("ok", `${label} uploaded. Press "Publish changes" to show it on the site.`);
       } else {
         say("ok", `${label} uploaded. The site will serve it after Vercel rebuilds (about 1–3 minutes).`);
       }
@@ -373,7 +384,7 @@ export default function Admin() {
               </button>
             ))}
             <button type="button" className={tab === "__files" ? "is-on" : ""} onClick={() => leaveRaw("__files")}>
-              CV & photo files
+              Files & images
             </button>
             <button type="button" className={tab === "__raw" ? "is-on" : ""} onClick={openRaw}>
               Raw JSON
@@ -383,7 +394,7 @@ export default function Admin() {
           <section className="card panel">
             {tab === "__files" ? (
               <div className="files">
-                <h2>CV & photo files</h2>
+                <h2>Files & images</h2>
                 <div className="fileBox">
                   <h3>CV (PDF)</h3>
                   <p>
@@ -397,6 +408,55 @@ export default function Admin() {
                     Current: <code>{data.person.photo}</code>. Upload a JPG, PNG or WebP (portrait, about 864×1080, under 3 MB).
                   </p>
                   <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => uploadFile(e.target, "photo", "Photo")} />
+                </div>
+                <div className="fileBox">
+                  <h3>Banner background</h3>
+                  <p>
+                    {data.hero.background ? (
+                      <>
+                        Current: <code>{data.hero.background}</code>.{" "}
+                      </>
+                    ) : (
+                      "None: the banner uses the plain dark design. "
+                    )}
+                    Upload a wide JPG, PNG or WebP (about 1920×1080, under 3 MB). It is dimmed so the text stays readable.
+                  </p>
+                  {data.hero.background && (
+                    <p>
+                      <img className="thumb thumb--wide" src={data.hero.background} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
+                    </p>
+                  )}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => uploadFile(e.target, "background", "Banner background")} />
+                  {data.hero.background && (
+                    <button type="button" className="ghost small" disabled={busy} onClick={() => setData(setIn(data, IMAGE_FIELDS.background, ""))}>
+                      Remove background
+                    </button>
+                  )}
+                </div>
+                <div className="fileBox">
+                  <h3>Share preview image</h3>
+                  <p>
+                    Shown when the site link is shared on WhatsApp, LinkedIn and others.{" "}
+                    {data.site.shareImage ? (
+                      <>
+                        Current: <code>{data.site.shareImage}</code>.{" "}
+                      </>
+                    ) : (
+                      "None: link previews use the profile photo. "
+                    )}
+                    Upload a 1200×630 JPG or PNG, under 3 MB.
+                  </p>
+                  {data.site.shareImage && (
+                    <p>
+                      <img className="thumb thumb--wide" src={data.site.shareImage} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
+                    </p>
+                  )}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => uploadFile(e.target, "share", "Share preview image")} />
+                  {data.site.shareImage && (
+                    <button type="button" className="ghost small" disabled={busy} onClick={() => setData(setIn(data, IMAGE_FIELDS.share, ""))}>
+                      Remove share image
+                    </button>
+                  )}
                 </div>
               </div>
             ) : tab === "__raw" ? (
@@ -643,6 +703,18 @@ export default function Admin() {
           border-radius: 10px;
           padding: 16px;
           margin-bottom: 14px;
+        }
+        .fileBox input[type="file"] {
+          margin-right: 12px;
+        }
+        .thumb--wide {
+          display: block;
+          width: 100%;
+          max-width: 360px;
+          aspect-ratio: 1200 / 630;
+          object-fit: cover;
+          border-radius: 8px;
+          border: 1px solid var(--line);
         }
         .raw {
           min-height: 60vh;

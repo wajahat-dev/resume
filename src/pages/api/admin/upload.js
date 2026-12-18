@@ -5,8 +5,10 @@ import { DATA_PATH, readFile, requireAdmin, writeFile } from "../../../lib/admin
 export const config = { api: { bodyParser: { sizeLimit: "4.4mb" } } };
 
 const PHOTO_TYPES = { jpg: true, jpeg: true, png: true, webp: true };
+// Image uploads and the file-name prefix each one gets under /images.
+const IMAGE_KINDS = { photo: "", background: "banner-", share: "share-" };
 
-// POST { kind: "cv" | "photo", name, content (base64) }
+// POST { kind: "cv" | "photo" | "background" | "share", name, content (base64) }
 export default requireAdmin(async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -23,14 +25,15 @@ export default requireAdmin(async (req, res) => {
     const file = await readFile(DATA_PATH);
     const current = file && JSON.parse(Buffer.from(file.content, "base64").toString("utf8")).person.cv;
     publicPath = typeof current === "string" && /^\/pdf\/[^/]+\.pdf$/i.test(current) ? current : "/pdf/CV.pdf";
-  } else if (kind === "photo") {
+  } else if (Object.prototype.hasOwnProperty.call(IMAGE_KINDS, kind)) {
     const clean = String(name || "")
       .toLowerCase()
       .replace(/[^a-z0-9._-]+/g, "-")
       .replace(/^[-.]+/, "");
     const ext = clean.split(".").pop();
-    if (!clean || !PHOTO_TYPES[ext]) return res.status(400).json({ error: "The photo must be a JPG, PNG or WebP file." });
-    publicPath = `/images/${clean}`;
+    if (!clean || !PHOTO_TYPES[ext]) return res.status(400).json({ error: "The image must be a JPG, PNG or WebP file." });
+    const prefix = IMAGE_KINDS[kind];
+    publicPath = `/images/${clean.startsWith(prefix) ? clean : prefix + clean}`;
   } else {
     return res.status(400).json({ error: "Unknown upload type." });
   }
